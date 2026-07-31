@@ -4,6 +4,9 @@ A full-stack CRM-style assignment project with companies, contacts, role-based
 ownership assignments, persisted notifications, and live per-user notification
 delivery.
 
+Frontend URL: https://your-vercel-app.vercel.app
+Backend API URL: https://your-render-backend.onrender.com/api
+
 The core flow is:
 
 1. An admin selects or creates a company/contact.
@@ -295,132 +298,6 @@ Mark a notification as read:
 ```bash
 curl -X PATCH http://localhost:5000/api/notifications/1/read \
   -H "Authorization: Bearer JANE_TOKEN"
-```
-
-## GitHub Push Guide
-
-Before pushing:
-
-- Make sure real `.env` files are not committed.
-- Commit `.env.example` files because reviewers need them.
-- Run the frontend checks:
-
-```bash
-cd frontend
-npm run build
-npm run lint
-```
-
-Then push:
-
-```bash
-git init
-git add .
-git commit -m "Build live CRM notification system"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/live-notification-system.git
-git push -u origin main
-```
-
-Replace `YOUR_USERNAME` with your GitHub username.
-
-## Deployment Guide
-
-Recommended free-tier setup:
-
-- **Neon** for PostgreSQL.
-- **Render** for the Node/Express/Socket.io backend.
-- **Vercel** for the React/Vite frontend.
-
-This split is important. Vercel can host the frontend as a static site because
-the browser connects to the Render backend for REST APIs and Socket.io. Do not
-deploy the Socket.io backend as Vercel serverless functions, because the backend
-needs a long-running server for live WebSocket connections.
-
-### 1. Create the Neon Database
-
-1. Create a free Neon project.
-2. Copy the PostgreSQL connection string.
-3. Use it as the backend `DATABASE_URL`.
-
-### 2. Deploy the Backend on Render
-
-Create a new Render Web Service from the GitHub repository.
-
-Use:
-
-```text
-Root Directory: backend
-Build Command: npm install
-Start Command: npm start
-```
-
-Set these environment variables on Render:
-
-```env
-DATABASE_URL=your_neon_connection_string
-JWT_SECRET=your_long_random_secret
-CLIENT_ORIGIN=https://your-vercel-app.vercel.app
-NODE_ENV=production
-```
-
-After the backend is deployed, run database setup against the deployed database:
-
-```bash
-npx sequelize-cli db:migrate
-npx sequelize-cli db:seed:all
-```
-
-If Render shell access is not available on the free tier, run those commands
-from your local `backend` folder after temporarily setting your local
-`DATABASE_URL` to the Neon connection string.
-
-Render free services may sleep after inactivity, so the first request after a
-quiet period can take about a minute to wake up.
-
-### 3. Deploy the Frontend on Vercel
-
-Create a new Vercel project from the same GitHub repository.
-
-Use:
-
-```text
-Root Directory: frontend
-Build Command: npm run build
-Output Directory: dist
-```
-
-Set these environment variables on Vercel:
-
-```env
-VITE_API_URL=https://your-render-backend.onrender.com/api
-VITE_SOCKET_URL=https://your-render-backend.onrender.com
-```
-
-After Vercel gives you the final frontend URL, update the backend's
-`CLIENT_ORIGIN` value on Render and redeploy the backend.
-
-### 4. Fill In Deployed URLs
-
-After deployment, replace these placeholders:
-
-```text
-Frontend URL: https://your-vercel-app.vercel.app
-Backend API URL: https://your-render-backend.onrender.com/api
-```
-
-## Deployed URLs
-
-Frontend URL:
-
-```text
-TODO: add Vercel URL after deployment
-```
-
-Backend API URL:
-
-```text
-TODO: add Render API URL after deployment
 ```
 
 ## Final Verification Checklist
