@@ -4,6 +4,10 @@ A full-stack CRM-style assignment project with companies, contacts, role-based
 ownership assignments, persisted notifications, and live per-user notification
 delivery.
 
+Note: Render free-tier services can automatically shut down when inactive and
+may take up to about 50 seconds to wake up, so if the backend is not responding
+please wait a moment and try again.
+
 Frontend URL: https://your-vercel-app.vercel.app
 Backend API URL: https://your-render-backend.onrender.com/api
 
